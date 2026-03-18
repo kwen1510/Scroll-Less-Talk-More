@@ -2,271 +2,215 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TableTurn | Turn Meals Into Meaningful Moments</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>TableTurn</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="page-shell">
-      <div class="ambient ambient-left"></div>
-      <div class="ambient ambient-right"></div>
-
-      <header class="topbar">
-        <div class="brand-lockup">
-          <img class="brand-logo" src="./assets/logo.svg" alt="TableTurn logo" />
-          <div>
-            <p class="eyebrow">Mindful dining ritual</p>
-            <h1>TableTurn</h1>
-          </div>
-        </div>
-        <div class="topbar-pill">
-          <span class="status-dot"></span>
-          Building better dinners, one flipped phone at a time
-        </div>
-      </header>
-
-      <main class="hero-grid">
-        <section class="hero-card ritual-card">
-          <div class="card-glow"></div>
-          <p class="eyebrow">Plant connection, not distraction</p>
-          <h2>Turn a QR-code meal into a shared ritual.</h2>
-          <p class="hero-copy">
-            Scan the menu, pay, unlock a conversation card, then place your phone
-            face down to grow your table grove until the meal ends.
-          </p>
-
-          <div class="ritual-dial">
-            <div class="dial-core">
-              <span class="dial-label">Meal session</span>
-              <strong id="timerDisplay">20:00</strong>
-              <span class="dial-subtext" id="timerStateLabel">Ready to begin</span>
-            </div>
-          </div>
-
-          <div class="score-strip">
+    <div class="app-shell">
+      <div class="phone-frame">
+        <header class="app-header">
+          <div class="brand">
+            <img class="brand-logo" src="./assets/logo.svg" alt="TableTurn logo" />
             <div>
-              <span class="score-label">Current points</span>
-              <strong id="pointsDisplay">0</strong>
-            </div>
-            <div>
-              <span class="score-label">Streak grove</span>
-              <strong id="groveDisplay">Seedling</strong>
+              <p class="overline">Scroll less, talk more</p>
+              <h1>TableTurn</h1>
             </div>
           </div>
+          <div class="progress" aria-label="Flow progress">
+            <span class="progress-dot is-active" data-progress="1"></span>
+            <span class="progress-dot" data-progress="2"></span>
+            <span class="progress-dot" data-progress="3"></span>
+            <span class="progress-dot" data-progress="4"></span>
+          </div>
+        </header>
 
-          <div class="phone-instructions" id="focusPanel">
-            <p class="focus-title">Phone-away mode</p>
-            <p class="focus-copy" id="focusMessage">
-              Start when you are ready. Place your phone face down and let the
-              table prompts do the work.
+        <main class="page-stack">
+          <section class="page is-active" data-page="menu">
+            <div class="page-card">
+            <p class="overline">Step 1</p>
+            <h2>Choose a meal</h2>
+            <p class="lead">
+              Scroll the menu, pick one item, then tap payment.
             </p>
-            <div class="focus-actions">
-              <button class="ghost-button" id="permissionButton" type="button">
-                Enable gyroscope
+
+            <div class="menu-list">
+              <button class="menu-item is-selected" data-item="Laksa Bloom" data-price="12.80" type="button">
+                <img src="./assets/food-laksa.svg" alt="Laksa bowl illustration" />
+                <div>
+                  <strong>Laksa Bloom</strong>
+                  <span>Coconut laksa with prawns</span>
+                </div>
+                <b>$12.80</b>
               </button>
-              <button class="ghost-button" id="simulateDownButton" type="button">
-                Simulate face down
+
+              <button class="menu-item" data-item="Citrus Chicken Rice" data-price="9.40" type="button">
+                <img src="./assets/food-rice.svg" alt="Chicken rice illustration" />
+                <div>
+                  <strong>Citrus Chicken Rice</strong>
+                  <span>Chicken rice with ginger oil</span>
+                </div>
+                <b>$9.40</b>
               </button>
-              <button class="ghost-button" id="simulateUpButton" type="button">
-                Simulate picked up
+
+              <button class="menu-item" data-item="Garden Kaya Toast" data-price="6.90" type="button">
+                <img src="./assets/food-toast.svg" alt="Toast illustration" />
+                <div>
+                  <strong>Garden Kaya Toast</strong>
+                  <span>Kaya toast with soft eggs</span>
+                </div>
+                <b>$6.90</b>
               </button>
             </div>
-          </div>
-        </section>
 
-        <section class="hero-card grove-card">
-          <div class="grove-header">
-            <div>
-              <p class="eyebrow">Build your dinner grove</p>
-              <h3>Every undistracted minute grows the table.</h3>
-            </div>
-            <div class="reward-chip">NTUC-style rewards unlocked</div>
-          </div>
-
-          <div class="island-wrap">
-            <div class="island-shadow"></div>
-            <div class="island">
-              <div class="tile tile-a"></div>
-              <div class="tile tile-b"></div>
-              <div class="tile tile-c"></div>
-              <div class="tile tile-d"></div>
-              <div class="tile tile-e"></div>
-              <div class="tile tile-f"></div>
-
-              <div class="sprout sprout-1 active"></div>
-              <div class="sprout sprout-2" id="sproutTwo"></div>
-              <div class="sprout sprout-3" id="sproutThree"></div>
-              <div class="sprout sprout-4" id="sproutFour"></div>
-              <div class="sprout sprout-5" id="sproutFive"></div>
-
-              <div class="table-marker">
-                <span>Table prompts waiting</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="table-prompts" id="tablePromptCard">
-            <div class="prompt-icon">Flip</div>
-            <div>
-              <p class="prompt-title">Place this card on the table</p>
-              <p class="prompt-copy">
-                Read the printed prompts together. When the phone is flipped back
-                up, the meal session ends and points are awarded.
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <section class="workflow-panel">
-        <div class="section-heading">
-          <p class="eyebrow">Experience flow</p>
-          <h3>A full end-to-end dining journey.</h3>
-        </div>
-
-        <div class="stage-grid">
-          <article class="stage-card menu-stage is-active" data-stage="1">
-            <div class="stage-head">
-              <span class="stage-number">01</span>
+            <div class="summary-box">
               <div>
-                <h4>Scan menu & pay</h4>
-                <p>Mock QR dining flow with fake dishes and checkout.</p>
+                <span class="label">Selected</span>
+                <strong id="selectedItemLabel">Laksa Bloom</strong>
               </div>
-            </div>
-
-            <div class="menu-shell">
-              <div class="qr-pill">QR Menu</div>
-              <div class="menu-items">
-                <div class="menu-item selected" data-item="Laksa Bloom">
-                  <img src="./assets/food-laksa.svg" alt="Laksa bowl illustration" />
-                  <div>
-                    <strong>Laksa Bloom</strong>
-                    <span>Coconut broth, prawns, silky noodles</span>
-                  </div>
-                  <b>$12.80</b>
-                </div>
-                <div class="menu-item" data-item="Citrus Chicken Rice">
-                  <img src="./assets/food-rice.svg" alt="Chicken rice illustration" />
-                  <div>
-                    <strong>Citrus Chicken Rice</strong>
-                    <span>Poached chicken, scallion oil, cucumber ribbons</span>
-                  </div>
-                  <b>$9.40</b>
-                </div>
-                <div class="menu-item" data-item="Garden Kaya Toast">
-                  <img src="./assets/food-toast.svg" alt="Toast illustration" />
-                  <div>
-                    <strong>Garden Kaya Toast</strong>
-                    <span>Pandan kaya, salted butter, soft-boiled egg dip</span>
-                  </div>
-                  <b>$6.90</b>
-                </div>
+              <div>
+                <span class="label">Amount</span>
+                <strong id="selectedPriceLabel">$12.80</strong>
               </div>
             </div>
 
             <button class="primary-button" id="payButton" type="button">
-              Complete payment
+              Make payment
             </button>
-          </article>
+            </div>
+          </section>
 
-          <article class="stage-card conversation-stage" data-stage="2">
-            <div class="stage-head">
-              <span class="stage-number">02</span>
-              <div>
-                <h4>Reveal a conversation card</h4>
-                <p>A fortune-cookie style prompt appears after payment.</p>
+          <section class="page" data-page="instructions">
+            <div class="page-card">
+            <p class="overline">Step 2</p>
+            <h2>Payment done</h2>
+            <p class="lead">
+              Keep the workflow simple. Refer to the table for a list of prompts.
+            </p>
+
+            <div class="instruction-list">
+              <div class="instruction-row">
+                <span class="instruction-number">1</span>
+                <p>Refer to the table for a list of prompts.</p>
+              </div>
+              <div class="instruction-row">
+                <span class="instruction-number">2</span>
+                <p>Once you flip your phone upside down, points counting starts.</p>
+              </div>
+              <div class="instruction-row">
+                <span class="instruction-number">3</span>
+                <p>Flip your phone up again when the meal ends.</p>
               </div>
             </div>
 
-            <div class="fortune-card" id="fortuneCard">
-              <p class="fortune-label">Tonight’s card</p>
-              <h5 id="conversationTitle">Shared Wins</h5>
-              <p id="conversationPrompt">
-                What is one small thing someone at this table did recently that
-                made your week easier or brighter?
-              </p>
+            <p class="hint" id="motionHint">
+              Tap start to enable motion access.
+            </p>
+
+            <div class="button-row">
+              <button class="secondary-button" id="backToMenuButton" type="button">
+                Back
+              </button>
+              <button class="primary-button" id="startButton" type="button">
+                Start
+              </button>
             </div>
+            </div>
+          </section>
 
-            <button class="primary-button muted" id="shufflePromptButton" type="button">
-              Draw another card
-            </button>
-          </article>
+          <section class="page" data-page="live">
+            <div class="page-card">
+            <p class="overline">Step 3</p>
+            <h2 id="liveTitle">Ready to start</h2>
+            <p class="lead" id="liveMessage">
+              Put your phone face down to begin timing.
+            </p>
 
-          <article class="stage-card focus-stage" data-stage="3">
-            <div class="stage-head">
-              <span class="stage-number">03</span>
-              <div>
-                <h4>Phone-away focus</h4>
-                <p>Ask diners if they want to keep the phone down until the meal ends.</p>
+            <div class="metric-panel">
+              <div class="metric-card">
+                <span class="label">Elapsed time</span>
+                <strong id="elapsedDisplay">00:00</strong>
               </div>
-            </div>
-
-            <div class="focus-stage-box">
-              <p class="focus-stage-copy">
-                Browser note: a website cannot hard-lock the phone, so this
-                prototype uses a face-down ritual, motion detection, and a live
-                timer instead. Host it on GitHub Pages or another HTTPS site for
-                real sensor access.
-              </p>
-              <div class="toggle-row">
-                <button class="choice-button" id="acceptFocusButton" type="button">
-                  Yes, start focus mode
-                </button>
-                <button class="choice-button secondary" id="skipFocusButton" type="button">
-                  Skip and preview only
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <article class="stage-card reward-stage" data-stage="4">
-            <div class="stage-head">
-              <span class="stage-number">04</span>
-              <div>
-                <h4>Redeem rewards</h4>
-                <p>Earn points toward familiar lifestyle perks.</p>
+              <div class="metric-card">
+                <span class="label">Points</span>
+                <strong id="livePointsDisplay">0</strong>
               </div>
             </div>
 
-            <div class="reward-grid">
-              <div class="reward-card highlighted">
-                <span class="reward-points">120 pts</span>
-                <h5>NTUC FairPrice voucher</h5>
-                <p>$5 off groceries after a few consistent mindful meals.</p>
+            <div class="status-box" id="statusBox">
+              Waiting for phone to flip face down.
+            </div>
+
+            <div class="button-row compact">
+              <button class="tertiary-button" id="simulateDownButton" type="button">
+                Simulate face down
+              </button>
+              <button class="tertiary-button" id="simulateUpButton" type="button">
+                Simulate face up
+              </button>
+            </div>
+            </div>
+          </section>
+
+          <section class="page" data-page="result">
+            <div class="page-card">
+            <p class="overline">Step 4</p>
+            <h2>Meal finished</h2>
+            <p class="lead">
+              The timer stopped when the phone flipped up.
+            </p>
+
+            <div class="metric-panel result-metrics">
+              <div class="metric-card">
+                <span class="label">Elapsed time</span>
+                <strong id="resultElapsedDisplay">00:00</strong>
               </div>
-              <div class="reward-card">
-                <span class="reward-points">80 pts</span>
-                <h5>Healthy dining perk</h5>
-                <p>Unlock a salad or fruit add-on from partner food courts.</p>
-              </div>
-              <div class="reward-card">
-                <span class="reward-points">45 pts</span>
-                <h5>Coffee catch-up treat</h5>
-                <p>Redeem a kopi or tea voucher for your next conversation meal.</p>
+              <div class="metric-card">
+                <span class="label">Points earned</span>
+                <strong id="resultPointsDisplay">0</strong>
               </div>
             </div>
-          </article>
+
+            <div class="receipt-box">
+              <span class="label">Order</span>
+              <strong id="resultItemLabel">Laksa Bloom</strong>
+            </div>
+
+            <div class="button-row">
+              <button class="secondary-button" id="restartButton" type="button">
+                Start over
+              </button>
+              <button class="primary-button" id="saveButton" type="button">
+                Save to Singpass
+              </button>
+            </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="singpassModal" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="singpassTitle">
+        <p class="overline">Demo popup</p>
+        <h3 id="singpassTitle">Save to Singpass account?</h3>
+        <p class="modal-copy">
+          Save <strong id="modalPointsLabel">0 points</strong> from this mindful meal to your
+          connected wellness account.
+        </p>
+        <div class="account-box">
+          <span class="label">Account</span>
+          <strong>Singpass / Healthy 365 Demo</strong>
         </div>
-      </section>
-
-      <section class="summary-banner" id="summaryBanner">
-        <div>
-          <p class="eyebrow">Meal complete</p>
-          <h3 id="summaryTitle">Flip your phone back up to finish the ritual.</h3>
+        <div class="button-row">
+          <button class="secondary-button" id="closeModalButton" type="button">
+            Not now
+          </button>
+          <button class="primary-button" id="confirmSaveButton" type="button">
+            Save points
+          </button>
         </div>
-        <div class="summary-stats">
-          <div>
-            <span>Minutes focused</span>
-            <strong id="summaryMinutes">0</strong>
-          </div>
-          <div>
-            <span>Points earned</span>
-            <strong id="summaryPoints">0</strong>
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
 
     <script src="./script.js"></script>

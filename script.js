@@ -1,84 +1,45 @@
-const mealDurationSeconds = 20 * 60;
-
-const conversationPrompts = [
-  {
-    title: "Shared Wins",
-    prompt:
-      "What is one small thing someone at this table did recently that made your week easier or brighter?",
-  },
-  {
-    title: "Future Memory",
-    prompt:
-      "If we replayed this dinner a year from now, what would make tonight feel unforgettable?",
-  },
-  {
-    title: "Quiet Gratitude",
-    prompt:
-      "Name one part of your daily routine you usually take for granted, and why it matters more than it seems.",
-  },
-  {
-    title: "Bold Ask",
-    prompt:
-      "What is a question you wish people asked you more often when they really want to know how you are doing?",
-  },
-  {
-    title: "Table Story",
-    prompt:
-      "Tell the story behind a meal from your childhood that still changes how you think about comfort.",
-  },
-];
-
-const stageCards = [...document.querySelectorAll(".stage-card")];
+const pages = [...document.querySelectorAll(".page")];
+const progressDots = [...document.querySelectorAll(".progress-dot")];
 const menuItems = [...document.querySelectorAll(".menu-item")];
+
 const payButton = document.getElementById("payButton");
-const shufflePromptButton = document.getElementById("shufflePromptButton");
-const acceptFocusButton = document.getElementById("acceptFocusButton");
-const skipFocusButton = document.getElementById("skipFocusButton");
-const permissionButton = document.getElementById("permissionButton");
+const backToMenuButton = document.getElementById("backToMenuButton");
+const startButton = document.getElementById("startButton");
 const simulateDownButton = document.getElementById("simulateDownButton");
 const simulateUpButton = document.getElementById("simulateUpButton");
+const saveButton = document.getElementById("saveButton");
+const restartButton = document.getElementById("restartButton");
+const closeModalButton = document.getElementById("closeModalButton");
+const confirmSaveButton = document.getElementById("confirmSaveButton");
 
-const conversationTitle = document.getElementById("conversationTitle");
-const conversationPrompt = document.getElementById("conversationPrompt");
-const timerDisplay = document.getElementById("timerDisplay");
-const timerStateLabel = document.getElementById("timerStateLabel");
-const pointsDisplay = document.getElementById("pointsDisplay");
-const groveDisplay = document.getElementById("groveDisplay");
-const focusMessage = document.getElementById("focusMessage");
-const summaryTitle = document.getElementById("summaryTitle");
-const summaryMinutes = document.getElementById("summaryMinutes");
-const summaryPoints = document.getElementById("summaryPoints");
-
-const sproutMilestones = [
-  document.getElementById("sproutTwo"),
-  document.getElementById("sproutThree"),
-  document.getElementById("sproutFour"),
-  document.getElementById("sproutFive"),
-];
+const selectedItemLabel = document.getElementById("selectedItemLabel");
+const selectedPriceLabel = document.getElementById("selectedPriceLabel");
+const motionHint = document.getElementById("motionHint");
+const liveTitle = document.getElementById("liveTitle");
+const liveMessage = document.getElementById("liveMessage");
+const elapsedDisplay = document.getElementById("elapsedDisplay");
+const livePointsDisplay = document.getElementById("livePointsDisplay");
+const statusBox = document.getElementById("statusBox");
+const resultElapsedDisplay = document.getElementById("resultElapsedDisplay");
+const resultPointsDisplay = document.getElementById("resultPointsDisplay");
+const resultItemLabel = document.getElementById("resultItemLabel");
+const modalPointsLabel = document.getElementById("modalPointsLabel");
+const singpassModal = document.getElementById("singpassModal");
 
 const state = {
   selectedItem: "Laksa Bloom",
-  promptIndex: 0,
-  paymentComplete: false,
-  focusAccepted: false,
-  gyroscopeEnabled: false,
+  selectedPrice: "12.80",
+  motionEnabled: false,
+  armed: false,
   sessionStarted: false,
   sessionCompleted: false,
   phoneDown: false,
-  secondsRemaining: mealDurationSeconds,
-  timerId: null,
   elapsedSeconds: 0,
   points: 0,
+  timerId: null,
   motionCandidate: "",
   motionStableCount: 0,
 };
-
-function activateStage(stageNumber) {
-  stageCards.forEach((card) => {
-    const isActive = Number(card.dataset.stage) === stageNumber;
-    card.classList.toggle("is-active", isActive);
-  });
-}
 
 function formatTime(totalSeconds) {
   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
@@ -86,95 +47,87 @@ function formatTime(totalSeconds) {
   return `${minutes}:${seconds}`;
 }
 
-function randomPrompt(nextIndex) {
-  state.promptIndex = nextIndex ?? (state.promptIndex + 1) % conversationPrompts.length;
-  const card = conversationPrompts[state.promptIndex];
-  conversationTitle.textContent = card.title;
-  conversationPrompt.textContent = card.prompt;
-}
+function showPage(pageName) {
+  const progressMap = {
+    menu: 1,
+    instructions: 2,
+    live: 3,
+    result: 4,
+  };
 
-function updatePoints() {
-  pointsDisplay.textContent = String(state.points);
-  summaryPoints.textContent = String(state.points);
+  pages.forEach((page) => {
+    page.classList.toggle("is-active", page.dataset.page === pageName);
+  });
 
-  if (state.points >= 120) {
-    groveDisplay.textContent = "Canopy";
-  } else if (state.points >= 80) {
-    groveDisplay.textContent = "Flourishing";
-  } else if (state.points >= 40) {
-    groveDisplay.textContent = "Sapling";
-  } else {
-    groveDisplay.textContent = "Seedling";
-  }
-}
-
-function updateSummary() {
-  const minutesFocused = Math.floor(state.elapsedSeconds / 60);
-  summaryMinutes.textContent = String(minutesFocused);
-
-  if (state.sessionCompleted) {
-    summaryTitle.textContent = `Dinner complete. ${state.selectedItem} became ${state.points} reward points.`;
-  } else if (state.phoneDown) {
-    summaryTitle.textContent = "Your phone is face down. Keep talking and let the table prompts lead.";
-  } else if (state.focusAccepted) {
-    summaryTitle.textContent = "Place the phone face down to start growing the dinner grove.";
-  } else {
-    summaryTitle.textContent = "Flip your phone back up to finish the ritual.";
-  }
-}
-
-function renderTimer() {
-  timerDisplay.textContent = formatTime(state.secondsRemaining);
-
-  if (state.sessionCompleted) {
-    timerStateLabel.textContent = "Meal complete";
-  } else if (state.phoneDown) {
-    timerStateLabel.textContent = "Phone down, conversation up";
-  } else if (state.sessionStarted) {
-    timerStateLabel.textContent = "Paused until phone is face down";
-  } else {
-    timerStateLabel.textContent = "Ready to begin";
-  }
-}
-
-function renderSprouts() {
-  const thresholds = [3, 7, 12, 16];
-  sproutMilestones.forEach((sprout, index) => {
-    sprout.classList.toggle("active", Math.floor(state.elapsedSeconds / 60) >= thresholds[index]);
+  progressDots.forEach((dot) => {
+    dot.classList.toggle("is-active", Number(dot.dataset.progress) === progressMap[pageName]);
   });
 }
 
-function syncBodyState() {
-  document.body.classList.toggle("session-running", state.sessionStarted && !state.sessionCompleted);
-  document.body.classList.toggle("phone-down", state.phoneDown && !state.sessionCompleted);
-  document.body.classList.toggle("session-complete", state.sessionCompleted);
+function updateSelection() {
+  selectedItemLabel.textContent = state.selectedItem;
+  selectedPriceLabel.textContent = `$${state.selectedPrice}`;
+  resultItemLabel.textContent = state.selectedItem;
 }
 
-function setPhoneDown(isDown) {
-  if (!state.focusAccepted || state.sessionCompleted) {
-    return;
+function updateLiveMetrics() {
+  elapsedDisplay.textContent = formatTime(state.elapsedSeconds);
+  livePointsDisplay.textContent = String(state.points);
+}
+
+function updateResultMetrics() {
+  resultElapsedDisplay.textContent = formatTime(state.elapsedSeconds);
+  resultPointsDisplay.textContent = String(state.points);
+  modalPointsLabel.textContent = `${state.points} points`;
+}
+
+function updateStatus(message) {
+  statusBox.textContent = message;
+}
+
+function calculatePoints() {
+  state.points = Math.max(1, Math.floor(state.elapsedSeconds / 15));
+}
+
+function openModal() {
+  singpassModal.classList.add("is-open");
+  singpassModal.setAttribute("aria-hidden", "false");
+}
+
+function closeModal() {
+  singpassModal.classList.remove("is-open");
+  singpassModal.setAttribute("aria-hidden", "true");
+}
+
+function resetSession() {
+  state.motionEnabled = false;
+  state.armed = false;
+  state.sessionStarted = false;
+  state.sessionCompleted = false;
+  state.phoneDown = false;
+  state.elapsedSeconds = 0;
+  state.points = 0;
+  state.motionCandidate = "";
+  state.motionStableCount = 0;
+
+  if (state.timerId) {
+    window.clearInterval(state.timerId);
+    state.timerId = null;
   }
 
-  if (isDown && !state.phoneDown) {
-    state.phoneDown = true;
-    state.sessionStarted = true;
-    focusMessage.textContent =
-      "Phone is face down. Leave it there, look at the printed table prompts, and keep the conversation going.";
-  }
-
-  if (!isDown && state.phoneDown) {
-    state.phoneDown = false;
-    completeSession();
-    return;
-  }
-
-  renderTimer();
-  updateSummary();
-  syncBodyState();
+  startButton.textContent = "Start";
+  motionHint.textContent = "Tap start to enable motion access. GitHub Pages works because it is HTTPS.";
+  liveTitle.textContent = "Ready to start";
+  liveMessage.textContent = "Put your phone face down to begin timing.";
+  updateStatus("Waiting for phone to flip face down.");
+  updateLiveMetrics();
+  updateResultMetrics();
+  closeModal();
+  showPage("menu");
 }
 
 function completeSession() {
-  if (state.sessionCompleted) {
+  if (state.sessionCompleted || !state.sessionStarted) {
     return;
   }
 
@@ -183,20 +136,43 @@ function completeSession() {
 
   if (state.timerId) {
     window.clearInterval(state.timerId);
+    state.timerId = null;
   }
 
-  const minutesFocused = Math.max(1, Math.floor(state.elapsedSeconds / 60));
-  const bonus = state.elapsedSeconds >= mealDurationSeconds ? 25 : 0;
-  state.points = minutesFocused * 6 + 18 + bonus;
+  calculatePoints();
+  updateLiveMetrics();
+  updateResultMetrics();
+  showPage("result");
+  openModal();
+}
 
-  focusMessage.textContent =
-    "Meal complete. The phone came back up, so the timer stopped and the rewards were counted.";
-  updatePoints();
-  updateSummary();
-  renderTimer();
-  renderSprouts();
-  syncBodyState();
-  activateStage(4);
+function setPhoneDown(isDown) {
+  if (!state.armed || state.sessionCompleted) {
+    return;
+  }
+
+  if (isDown && !state.phoneDown) {
+    state.phoneDown = true;
+    state.sessionStarted = true;
+    liveTitle.textContent = "Meal in progress";
+    liveMessage.textContent = "Phone is face down. Points are counting now.";
+    updateStatus("Counting points. Flip the phone up to finish.");
+  }
+
+  if (!isDown && state.phoneDown) {
+    completeSession();
+    return;
+  }
+}
+
+function tick() {
+  if (!state.phoneDown || state.sessionCompleted) {
+    return;
+  }
+
+  state.elapsedSeconds += 1;
+  calculatePoints();
+  updateLiveMetrics();
 }
 
 function startTimerLoop() {
@@ -204,37 +180,7 @@ function startTimerLoop() {
     return;
   }
 
-  state.timerId = window.setInterval(() => {
-    if (!state.phoneDown || state.sessionCompleted) {
-      return;
-    }
-
-    if (state.secondsRemaining > 0) {
-      state.secondsRemaining -= 1;
-      state.elapsedSeconds += 1;
-    } else {
-      state.elapsedSeconds += 1;
-    }
-
-    renderTimer();
-    updateSummary();
-    renderSprouts();
-
-    if (state.secondsRemaining === 0) {
-      focusMessage.textContent =
-        "Target meal time reached. Keep your phone face down if you want to keep growing the grove.";
-    }
-  }, 1000);
-}
-
-function beginFocusMode() {
-  state.focusAccepted = true;
-  activateStage(3);
-  focusMessage.textContent = window.isSecureContext
-    ? "Focus mode is ready. Put your phone face down. Flip it back up only when the meal ends."
-    : "Focus mode is ready, but motion sensors usually need HTTPS or localhost. Use the simulate buttons in this preview.";
-  updateSummary();
-  startTimerLoop();
+  state.timerId = window.setInterval(tick, 1000);
 }
 
 function applyStableOrientation(nextState) {
@@ -244,7 +190,7 @@ function applyStableOrientation(nextState) {
     return;
   }
 
-  if (nextState === state.motionCandidate) {
+  if (state.motionCandidate === nextState) {
     state.motionStableCount += 1;
   } else {
     state.motionCandidate = nextState;
@@ -271,16 +217,13 @@ function detectOrientationFromMotion(event) {
     return;
   }
 
-  const z = gravity.z;
-  let nextState = "";
-
-  if (z < -6) {
-    nextState = "DOWN";
-  } else if (z > 6) {
-    nextState = "UP";
+  if (gravity.z < -6) {
+    applyStableOrientation("DOWN");
+  } else if (gravity.z > 6) {
+    applyStableOrientation("UP");
+  } else {
+    applyStableOrientation("");
   }
-
-  applyStableOrientation(nextState);
 }
 
 function detectOrientationFromAngles(event) {
@@ -289,15 +232,14 @@ function detectOrientationFromAngles(event) {
   }
 
   const isMostlyFlat = Math.abs(event.gamma) < 20;
-  let nextState = "";
 
   if (isMostlyFlat && Math.abs(event.beta) < 25) {
-    nextState = "UP";
+    applyStableOrientation("UP");
   } else if (isMostlyFlat && Math.abs(Math.abs(event.beta) - 180) < 25) {
-    nextState = "DOWN";
+    applyStableOrientation("DOWN");
+  } else {
+    applyStableOrientation("");
   }
-
-  applyStableOrientation(nextState);
 }
 
 function attachMotionListeners() {
@@ -310,20 +252,18 @@ function attachMotionListeners() {
   }
 }
 
-function enableGyroscope() {
+function enableMotion() {
+  if (!window.isSecureContext) {
+    motionHint.textContent = "Motion sensors need HTTPS or localhost. On desktop, use the simulate buttons.";
+    return Promise.resolve(false);
+  }
+
   const motionAPI = window.DeviceMotionEvent;
   const orientationAPI = window.DeviceOrientationEvent;
 
-  if (!window.isSecureContext) {
-    focusMessage.textContent =
-      "Motion sensors usually require HTTPS or localhost. Host this on GitHub Pages to test the real flip detection.";
-    return;
-  }
-
   if (!motionAPI && !orientationAPI) {
-    focusMessage.textContent =
-      "Motion sensors are not available here. Use the simulate buttons to preview the flow.";
-    return;
+    motionHint.textContent = "Motion sensors are not available here. Use the simulate buttons.";
+    return Promise.resolve(false);
   }
 
   const requestPermission =
@@ -333,67 +273,82 @@ function enableGyroscope() {
         ? orientationAPI.requestPermission.bind(orientationAPI)
         : null;
 
-  if (requestPermission) {
-    requestPermission()
-      .then((result) => {
-        if (result === "granted") {
-          state.gyroscopeEnabled = true;
-          attachMotionListeners();
-          focusMessage.textContent =
-            "Motion access granted. Flip the phone face down and keep it stable for a moment to start the ritual.";
-        } else {
-          focusMessage.textContent =
-            "Motion permission was not granted. Use the simulate buttons for the demo.";
-        }
-      })
-      .catch(() => {
-        focusMessage.textContent =
-          "Could not enable motion access. Use the simulate buttons for the demo.";
-      });
-
-    return;
+  if (!requestPermission) {
+    attachMotionListeners();
+    state.motionEnabled = true;
+    return Promise.resolve(true);
   }
 
-  state.gyroscopeEnabled = true;
-  attachMotionListeners();
-  focusMessage.textContent =
-    "Motion sensors enabled. Flip the phone face down and keep it steady for a moment to start the ritual.";
+  return requestPermission()
+    .then((result) => {
+      if (result === "granted") {
+        attachMotionListeners();
+        state.motionEnabled = true;
+        return true;
+      }
+
+      motionHint.textContent = "Motion access was not granted. Use the simulate buttons.";
+      return false;
+    })
+    .catch(() => {
+      motionHint.textContent = "Could not enable motion access. Use the simulate buttons.";
+      return false;
+    });
 }
 
 menuItems.forEach((item) => {
   item.addEventListener("click", () => {
-    menuItems.forEach((entry) => entry.classList.remove("selected"));
-    item.classList.add("selected");
+    menuItems.forEach((entry) => entry.classList.remove("is-selected"));
+    item.classList.add("is-selected");
     state.selectedItem = item.dataset.item || state.selectedItem;
+    state.selectedPrice = item.dataset.price || state.selectedPrice;
+    updateSelection();
   });
 });
 
 payButton.addEventListener("click", () => {
-  state.paymentComplete = true;
-  payButton.textContent = `Paid for ${state.selectedItem}`;
-  payButton.disabled = true;
-  payButton.style.opacity = "0.8";
-  activateStage(2);
-  randomPrompt(0);
+  showPage("instructions");
 });
 
-shufflePromptButton.addEventListener("click", () => {
-  randomPrompt();
+backToMenuButton.addEventListener("click", () => {
+  showPage("menu");
 });
 
-acceptFocusButton.addEventListener("click", beginFocusMode);
+startButton.addEventListener("click", () => {
+  startButton.disabled = true;
+  startButton.style.opacity = "0.72";
 
-skipFocusButton.addEventListener("click", () => {
-  activateStage(4);
-  summaryTitle.textContent = "Preview mode only. Start focus mode when you want the full ritual.";
+  enableMotion().then(() => {
+    state.armed = true;
+    startTimerLoop();
+    liveTitle.textContent = "Ready to start";
+    liveMessage.textContent = "Put your phone face down to begin timing.";
+    updateStatus("Waiting for phone to flip face down.");
+    showPage("live");
+  }).finally(() => {
+    startButton.disabled = false;
+    startButton.style.opacity = "1";
+  });
 });
 
-permissionButton.addEventListener("click", enableGyroscope);
-simulateDownButton.addEventListener("click", () => setPhoneDown(true));
-simulateUpButton.addEventListener("click", () => setPhoneDown(false));
+simulateDownButton.addEventListener("click", () => {
+  setPhoneDown(true);
+});
 
-renderTimer();
-updatePoints();
-updateSummary();
-renderSprouts();
-activateStage(1);
+simulateUpButton.addEventListener("click", () => {
+  setPhoneDown(false);
+});
+
+saveButton.addEventListener("click", openModal);
+restartButton.addEventListener("click", resetSession);
+closeModalButton.addEventListener("click", closeModal);
+
+confirmSaveButton.addEventListener("click", () => {
+  closeModal();
+  statusBox.textContent = "Points saved to the demo account.";
+});
+
+updateSelection();
+updateLiveMetrics();
+updateResultMetrics();
+showPage("menu");
