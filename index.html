@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TableTurn | Turn Meals Into Meaningful Moments</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <div class="ambient ambient-left"></div>
+      <div class="ambient ambient-right"></div>
+
+      <header class="topbar">
+        <div class="brand-lockup">
+          <img class="brand-logo" src="./assets/logo.svg" alt="TableTurn logo" />
+          <div>
+            <p class="eyebrow">Mindful dining ritual</p>
+            <h1>TableTurn</h1>
+          </div>
+        </div>
+        <div class="topbar-pill">
+          <span class="status-dot"></span>
+          Building better dinners, one flipped phone at a time
+        </div>
+      </header>
+
+      <main class="hero-grid">
+        <section class="hero-card ritual-card">
+          <div class="card-glow"></div>
+          <p class="eyebrow">Plant connection, not distraction</p>
+          <h2>Turn a QR-code meal into a shared ritual.</h2>
+          <p class="hero-copy">
+            Scan the menu, pay, unlock a conversation card, then place your phone
+            face down to grow your table grove until the meal ends.
+          </p>
+
+          <div class="ritual-dial">
+            <div class="dial-core">
+              <span class="dial-label">Meal session</span>
+              <strong id="timerDisplay">20:00</strong>
+              <span class="dial-subtext" id="timerStateLabel">Ready to begin</span>
+            </div>
+          </div>
+
+          <div class="score-strip">
+            <div>
+              <span class="score-label">Current points</span>
+              <strong id="pointsDisplay">0</strong>
+            </div>
+            <div>
+              <span class="score-label">Streak grove</span>
+              <strong id="groveDisplay">Seedling</strong>
+            </div>
+          </div>
+
+          <div class="phone-instructions" id="focusPanel">
+            <p class="focus-title">Phone-away mode</p>
+            <p class="focus-copy" id="focusMessage">
+              Start when you are ready. Place your phone face down and let the
+              table prompts do the work.
+            </p>
+            <div class="focus-actions">
+              <button class="ghost-button" id="permissionButton" type="button">
+                Enable gyroscope
+              </button>
+              <button class="ghost-button" id="simulateDownButton" type="button">
+                Simulate face down
+              </button>
+              <button class="ghost-button" id="simulateUpButton" type="button">
+                Simulate picked up
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="hero-card grove-card">
+          <div class="grove-header">
+            <div>
+              <p class="eyebrow">Build your dinner grove</p>
+              <h3>Every undistracted minute grows the table.</h3>
+            </div>
+            <div class="reward-chip">NTUC-style rewards unlocked</div>
+          </div>
+
+          <div class="island-wrap">
+            <div class="island-shadow"></div>
+            <div class="island">
+              <div class="tile tile-a"></div>
+              <div class="tile tile-b"></div>
+              <div class="tile tile-c"></div>
+              <div class="tile tile-d"></div>
+              <div class="tile tile-e"></div>
+              <div class="tile tile-f"></div>
+
+              <div class="sprout sprout-1 active"></div>
+              <div class="sprout sprout-2" id="sproutTwo"></div>
+              <div class="sprout sprout-3" id="sproutThree"></div>
+              <div class="sprout sprout-4" id="sproutFour"></div>
+              <div class="sprout sprout-5" id="sproutFive"></div>
+
+              <div class="table-marker">
+                <span>Table prompts waiting</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-prompts" id="tablePromptCard">
+            <div class="prompt-icon">Flip</div>
+            <div>
+              <p class="prompt-title">Place this card on the table</p>
+              <p class="prompt-copy">
+                Read the printed prompts together. When the phone is flipped back
+                up, the meal session ends and points are awarded.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <section class="workflow-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Experience flow</p>
+          <h3>A full end-to-end dining journey.</h3>
+        </div>
+
+        <div class="stage-grid">
+          <article class="stage-card menu-stage is-active" data-stage="1">
+            <div class="stage-head">
+              <span class="stage-number">01</span>
+              <div>
+                <h4>Scan menu & pay</h4>
+                <p>Mock QR dining flow with fake dishes and checkout.</p>
+              </div>
+            </div>
+
+            <div class="menu-shell">
+              <div class="qr-pill">QR Menu</div>
+              <div class="menu-items">
+                <div class="menu-item selected" data-item="Laksa Bloom">
+                  <img src="./assets/food-laksa.svg" alt="Laksa bowl illustration" />
+                  <div>
+                    <strong>Laksa Bloom</strong>
+                    <span>Coconut broth, prawns, silky noodles</span>
+                  </div>
+                  <b>$12.80</b>
+                </div>
+                <div class="menu-item" data-item="Citrus Chicken Rice">
+                  <img src="./assets/food-rice.svg" alt="Chicken rice illustration" />
+                  <div>
+                    <strong>Citrus Chicken Rice</strong>
+                    <span>Poached chicken, scallion oil, cucumber ribbons</span>
+                  </div>
+                  <b>$9.40</b>
+                </div>
+                <div class="menu-item" data-item="Garden Kaya Toast">
+                  <img src="./assets/food-toast.svg" alt="Toast illustration" />
+                  <div>
+                    <strong>Garden Kaya Toast</strong>
+                    <span>Pandan kaya, salted butter, soft-boiled egg dip</span>
+                  </div>
+                  <b>$6.90</b>
+                </div>
+              </div>
+            </div>
+
+            <button class="primary-button" id="payButton" type="button">
+              Complete payment
+            </button>
+          </article>
+
+          <article class="stage-card conversation-stage" data-stage="2">
+            <div class="stage-head">
+              <span class="stage-number">02</span>
+              <div>
+                <h4>Reveal a conversation card</h4>
+                <p>A fortune-cookie style prompt appears after payment.</p>
+              </div>
+            </div>
+
+            <div class="fortune-card" id="fortuneCard">
+              <p class="fortune-label">Tonight’s card</p>
+              <h5 id="conversationTitle">Shared Wins</h5>
+              <p id="conversationPrompt">
+                What is one small thing someone at this table did recently that
+                made your week easier or brighter?
+              </p>
+            </div>
+
+            <button class="primary-button muted" id="shufflePromptButton" type="button">
+              Draw another card
+            </button>
+          </article>
+
+          <article class="stage-card focus-stage" data-stage="3">
+            <div class="stage-head">
+              <span class="stage-number">03</span>
+              <div>
+                <h4>Phone-away focus</h4>
+                <p>Ask diners if they want to keep the phone down until the meal ends.</p>
+              </div>
+            </div>
+
+            <div class="focus-stage-box">
+              <p class="focus-stage-copy">
+                Browser note: a website cannot hard-lock the phone, so this
+                prototype uses a face-down ritual, motion detection, and a live
+                timer instead. Host it on GitHub Pages or another HTTPS site for
+                real sensor access.
+              </p>
+              <div class="toggle-row">
+                <button class="choice-button" id="acceptFocusButton" type="button">
+                  Yes, start focus mode
+                </button>
+                <button class="choice-button secondary" id="skipFocusButton" type="button">
+                  Skip and preview only
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="stage-card reward-stage" data-stage="4">
+            <div class="stage-head">
+              <span class="stage-number">04</span>
+              <div>
+                <h4>Redeem rewards</h4>
+                <p>Earn points toward familiar lifestyle perks.</p>
+              </div>
+            </div>
+
+            <div class="reward-grid">
+              <div class="reward-card highlighted">
+                <span class="reward-points">120 pts</span>
+                <h5>NTUC FairPrice voucher</h5>
+                <p>$5 off groceries after a few consistent mindful meals.</p>
+              </div>
+              <div class="reward-card">
+                <span class="reward-points">80 pts</span>
+                <h5>Healthy dining perk</h5>
+                <p>Unlock a salad or fruit add-on from partner food courts.</p>
+              </div>
+              <div class="reward-card">
+                <span class="reward-points">45 pts</span>
+                <h5>Coffee catch-up treat</h5>
+                <p>Redeem a kopi or tea voucher for your next conversation meal.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="summary-banner" id="summaryBanner">
+        <div>
+          <p class="eyebrow">Meal complete</p>
+          <h3 id="summaryTitle">Flip your phone back up to finish the ritual.</h3>
+        </div>
+        <div class="summary-stats">
+          <div>
+            <span>Minutes focused</span>
+            <strong id="summaryMinutes">0</strong>
+          </div>
+          <div>
+            <span>Points earned</span>
+            <strong id="summaryPoints">0</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
